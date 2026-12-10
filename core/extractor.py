@@ -1,53 +1,68 @@
-#we need to extract Actionable item(inside meetings), decision, question
-#that model could answer 
+# Extract actionable items, decisions, and open questions from meeting transcripts.
 
-from langchain_mistralai import ChatMistralAI
+import os
+
+from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough,RunnableLambda
-import os 
+from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 
 
 def get_llm():
-    return ChatMistralAI(model = "mistral-small-latest", mistral_api_key = os.getenv("MISTRAL_API_KEY"),temperature=0.2)
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise ValueError("GROQ_API_KEY is missing. Add it to your .env file.")
+    return ChatGroq(
+        model="openai/gpt-oss-120b",
+        groq_api_key=api_key,
+        temperature=0.2,
+    )
 
-def build_chain(system_prompt : str):
+
+def build_chain(system_prompt: str):
     llm = get_llm()
-    return(RunnablePassthrough() | RunnableLambda(lambda x : {"text": x}) | ChatPromptTemplate.from_messages([
-        ("system", system_prompt)
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", system_prompt),
         ("human", "{text}"),
-    ]) | llm | StrOutputParser()  
+    ])
+    return (
+        RunnablePassthrough()
+        | RunnableLambda(lambda x: {"text": x})
+        | prompt
+        | llm
+        | StrOutputParser()
     )
 
-def extract_action_items(transcript : str) -> str:
-    chain = build_chain(
-        """You are an expert meeting analyst. From the meeting transcript, 
-        extract all the action items. For each provide:\n
-        - Task description\n
-        - Owner (who is responsible)\n
-        - Deadline(if mentioned, else write 'Not specified')\n\n
 
-        format as a numbered list.if none found say 'No action items found.' 
+def extract_action_items(transcript: str) -> str:
+    chain = build_chain(
+        """You are an expert meeting analyst. From the meeting transcript,
+        extract all action items. For each provide:
+        - Task description
+        - Owner (who is responsible)
+        - Deadline (if mentioned, otherwise write 'Not specified')
+
+        Format as a numbered list. If none are found, say 'No action items found.'
         """
     )
     return chain.invoke(transcript)
 
 
-def extract_key_decisions(transcript : str) -> str:
+def extract_key_decisions(transcript: str) -> str:
     chain = build_chain(
-        """You are an expert meeting analyst. From the meeting transcript, 
-        extract all the key decision made. Format as a numbered 
-        list. If none found say 'No key decision found.'
+        """You are an expert meeting analyst. From the meeting transcript,
+        extract all key decisions made. Format as a numbered list.
+        If none are found, say 'No key decisions found.'
         """
     )
     return chain.invoke(transcript)
 
 
-def extract_questions(transcript : str) -> str:
+def extract_questions(transcript: str) -> str:
     chain = build_chain(
-        """You are an expert meeting analyst. From the meeting transcript, 
-        extract all the unsolved questions or topics needing follow-up. Format as a numbered 
-        list. If none found say 'No open questions found.'
+        """You are an expert meeting analyst. From the meeting transcript,
+        extract all unresolved questions or topics needing follow-up.
+        Format as a numbered list. If none are found, say 'No open questions found.'
         """
     )
     return chain.invoke(transcript)

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>VideoMind — AI Video Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">V</span>
+        <span>Video<span class="brand-light">Mind</span></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <button class="side-link active" id="newVideoBtn"><span class="side-icon">＋</span> New video</button>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <strong>Your video, understood.</strong>
+        <p>Turn long videos into searchable knowledge, useful summaries and clear next steps.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        <span>AI workspace</span>
+        <span class="version">BETA</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR AI VIDEO WORKSPACE</div>
+          <h1>Understand more. <span>Watch less.</span></h1>
+          <p class="top-subtitle">Upload a video or paste a YouTube link to get started.</p>
+        </div>
+        <div class="avatar">VM</div>
+      </header>
+
+      <section class="input-card" id="inputCard">
+        <div class="section-heading">
+          <div>
+            <span class="step-pill">GET STARTED</span>
+            <h2>Bring your video</h2>
+            <p>We'll transcribe it, find the important points and make it ready for questions.</p>
+          </div>
+          <div class="sparkle">✦</div>
+        </div>
+
+        <div class="source-tabs">
+          <button class="source-tab active" data-mode="url" id="urlTab">↗ YouTube link</button>
+          <button class="source-tab" data-mode="file" id="fileTab">↑ Upload a file</button>
+        </div>
+
+        <form id="processForm">
+          <div id="urlPanel" class="source-panel">
+            <label for="sourceUrl">YouTube URL</label>
+            <div class="url-input-wrap">
+              <span class="input-prefix">▶</span>
+              <input id="sourceUrl" name="source" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url" />
+            </div>
+            <span class="field-hint">Paste a public YouTube video link.</span>
+          </div>
+
+          <div id="filePanel" class="source-panel hidden">
+            <label for="videoFile">Choose a video or audio file</label>
+            <label class="drop-zone" id="dropZone" for="videoFile">
+              <span class="upload-icon">↑</span>
+              <strong>Drop your file here or <span>browse</span></strong>
+              <small>Video or audio file · Choose a file available to your server</small>
+              <span id="fileName" class="file-name"></span>
+            </label>
+            <input id="videoFile" type="file" accept="video/*,audio/*,.mp3,.wav,.m4a,.mp4,.mov,.mkv,.webm" hidden />
+          </div>
+
+          <div class="form-row">
+            <div class="language-field">
+              <label for="language">Transcript language</label>
+              <select id="language" name="language">
+                <option value="english">English</option>
+                <option value="hinglish">Hinglish</option>
+              </select>
+            </div>
+            <button class="primary-btn" id="processBtn" type="submit">
+              <span>Process video</span><span class="btn-arrow">→</span>
+            </button>
+          </div>
+          <p class="privacy-note">✧ Your video is processed by your application backend.</p>
+        </form>
+      </section>
+
+      <section id="progressCard" class="progress-card hidden" aria-live="polite">
+        <div class="progress-orbit"><span>✦</span></div>
+        <div class="progress-copy">
+          <span class="step-pill">IN PROGRESS</span>
+          <h2 id="progressTitle">Making sense of your video</h2>
+          <p id="progressText">Extracting audio and preparing your transcript. This may take a few minutes.</p>
+          <div class="progress-track"><div class="progress-bar"></div></div>
+          <small>Keep this page open while processing finishes.</small>
+        </div>
+      </section>
+
+      <section id="errorCard" class="error-card hidden" role="alert">
+        <span class="error-symbol">!</span>
+        <div><strong>We couldn't process this video</strong><p id="errorText">Please check the input and try again.</p></div>
+        <button class="text-btn" id="retryBtn">Try again</button>
+      </section>
+
+      <section id="resultsSection" class="results-section hidden">
+        <div class="results-header">
+          <div>
+            <span class="step-pill">YOUR VIDEO BRIEF</span>
+            <h2 id="videoTitle">Your video summary</h2>
+            <p class="results-subtitle">Your video has been processed. Explore the insights or ask a question.</p>
+          </div>
+          <button class="outline-btn" id="anotherVideoBtn">＋ New video</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon purple">✦</span><div><strong>AI summary</strong><small>Key ideas at a glance</small></div></div>
+          <div class="stat-card"><span class="stat-icon blue">☷</span><div><strong>Transcript</strong><small>Searchable video text</small></div></div>
+          <div class="stat-card"><span class="stat-icon green">✓</span><div><strong>Action points</strong><small>What to do next</small></div></div>
+        </div>
+
+        <div class="content-tabs" role="tablist">
+          <button class="content-tab active" data-tab="summary">Overview</button>
+          <button class="content-tab" data-tab="transcript">Transcript</button>
+          <button class="content-tab" data-tab="actions">Action items</button>
+          <button class="content-tab" data-tab="decisions">Key decisions</button>
+          <button class="content-tab" data-tab="questions">Open questions</button>
+        </div>
+
+        <div class="result-panel" id="summaryPanel">
+          <div class="panel-title"><span class="panel-icon">✦</span><div><h3>AI summary</h3><p>A concise overview of what matters.</p></div></div>
+          <div class="formatted-content" id="summaryContent"></div>
+        </div>
+        <div class="result-panel hidden" id="transcriptPanel">
+          <div class="panel-title"><span class="panel-icon blue-bg">☷</span><div><h3>Full transcript</h3><p>The words recognized from your video.</p></div></div>
+          <div class="transcript-toolbar"><span id="transcriptCount"></span><button class="text-btn" id="copyTranscriptBtn">Copy transcript</button></div>
+          <pre class="transcript-content" id="transcriptContent"></pre>
+        </div>
+        <div class="result-panel hidden" id="actionsPanel">
+          <div class="panel-title"><span class="panel-icon green-bg">✓</span><div><h3>Action items</h3><p>Practical tasks identified in the video.</p></div></div>
+          <div class="formatted-content" id="actionsContent"></div>
+        </div>
+        <div class="result-panel hidden" id="decisionsPanel">
+          <div class="panel-title"><span class="panel-icon amber-bg">◇</span><div><h3>Key decisions</h3><p>Important decisions and conclusions.</p></div></div>
+          <div class="formatted-content" id="decisionsContent"></div>
+        </div>
+        <div class="result-panel hidden" id="questionsPanel">
+          <div class="panel-title"><span class="panel-icon blue-bg">?</span><div><h3>Open questions</h3><p>Questions that remain unanswered.</p></div></div>
+          <div class="formatted-content" id="questionsContent"></div>
+        </div>
+
+        <section class="chat-card" id="chatCard">
+          <div class="chat-heading">
+            <div class="chat-avatar">✦</div>
+            <div><h3>Ask this video</h3><p>Get answers grounded in your video's content.</p></div>
+            <span class="online-label"><i></i> READY</span>
+          </div>
+          <div class="suggestions" id="suggestions">
+            <button class="suggestion">What are the main takeaways?</button>
+            <button class="suggestion">Explain the most important concept.</button>
+            <button class="suggestion">What should I do next?</button>
+          </div>
+          <div id="chatMessages" class="chat-messages">
+            <div class="message assistant-message"><div class="message-avatar">✦</div><div class="bubble">I've reviewed your video. Ask me anything about its content.</div></div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Ask a question about your video..." autocomplete="off" />
+            <button type="submit" id="sendBtn" aria-label="Send question">↑</button>
+          </form>
+          <div class="chat-footnote">Answers are generated from the processed video transcript.</div>
+        </section>
+      </section>
+
+      <footer class="footer">VideoMind <span>·</span> Your personal AI video assistant</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,15 +1,22 @@
 import os 
 from langchain_chroma import Chroma
-from langchain_community.embeddings import HuggingFaceEmbedding
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
+from dotenv import load_dotenv
 
-CHROMA_DIR = "vector_db"
-COLLECTION_NAME = "meeting_transcript"
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+load_dotenv()
+
+CHROMA_DIR = os.getenv("CHROMA_DIR", "vector_db")
+COLLECTION_NAME = os.getenv(
+    "COLLECTION_NAME", "meeting_transcript"
+)
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL", "all-MiniLM-L6-v2"
+)
 
 def get_embeddings():
-    return HuggingFaceEmbedding(
+    return HuggingFaceEmbeddings(
         model_name = EMBEDDING_MODEL,
         model_kwargs = {"device" : 'cpu'}
     )
@@ -38,7 +45,7 @@ def build_vector_store(transcript : str) -> str:
     return vector_store
 
 def load_vector_store() -> Chroma:
-    embeddings = get_embeddings
+    embeddings = get_embeddings()
     vector_store = Chroma(
         collection_name=COLLECTION_NAME,
         embedding_function=embeddings,

@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 load_dotenv
-from utils.audi_processor import process_input
+from utils.audio_processor import process_input
 from core.transcriber import transcribe_all
 import os
 
